@@ -2,7 +2,7 @@
 
 A private SEO workspace for Windows. It audits a website, then helps you plan, write and track the work in one window. Everything is saved on your own computer, and there is no account to create.
 
-Made by MetaTag Studio. Current version: **0.3** ([what changed](CHANGELOG.md))
+Made by MetaTag Studio. Current version: **0.3.1** ([what changed](CHANGELOG.md))
 
 ![Topical map of an example plumbing site](docs/screenshots/map.png)
 
@@ -35,18 +35,24 @@ Each issue says why it matters, how to fix it and which pages have it. One click
 
 ## How it works
 
-1. `SEO-Desk.exe` starts a small server that only your own computer can reach, and opens it in an Edge app window.
+1. The app starts a small server that only your own computer can reach, and opens it in an Edge app window.
 2. An audit reads the site's `robots.txt` and sitemap, then follows its links from the home page. It opens up to five pages at once and slows down when the server is busy.
 3. The checks run on the pages it read, and the results become a health score from 0 to 100. An error costs the most, a warning costs less, and all notices together can take at most 10 points. A problem on many pages costs more than the same problem on one page.
 4. Your tabs save by themselves. Every change is a small operation, such as "add this row", which is what makes undo possible and lets two windows stay in step.
 
 ## Get started
 
-1. Build the app (see below) and open `SEO-Desk.exe`. Windows may warn you because the file is not signed.
+1. Build the app (see below) and open the `.exe` file. Windows may warn you because the file is not signed.
 2. Add a website, or choose **Open the example site instead** to see every tab filled in.
 3. Open **Audit** and press **Run audit**.
 4. Open **Topical map** and press **Use pages from the last audit**.
 5. Open **Keywords** and import a CSV from Ahrefs, Semrush, Keyword Planner or Search Console. Columns are matched by name.
+
+### Updating
+
+Open the new version. It closes an older copy that is still running and keeps your saved sites. If the older copy is in the middle of an audit, it is left alone and its window opens instead. Let the audit finish, then open the new version again. The version number is shown under the app name.
+
+Closing the window does not stop the app. To stop it, open the menu at the bottom left and choose **Quit SEO Desk**.
 
 ## Working with Claude
 
@@ -62,7 +68,7 @@ The Claude button prepares a prompt with your site's data. You copy it into a Cl
 
 ## Known limits
 
-- It is built for Windows. Version 0.3 was tested in a browser on Linux and has not been confirmed on Windows yet.
+- It is built for Windows. Version 0.3.1 was tested in a browser on Linux and has not been confirmed on Windows yet.
 - Search Console and Bing data come from CSV exports. There is no live connection.
 - The crawler reads the HTML a server sends. It does not run JavaScript, so a site built entirely in the browser will look empty.
 - Weekly audits only run while the app is open.
@@ -83,7 +89,7 @@ npm install
 node build.mjs
 ```
 
-This creates `SEO-Desk.exe` in the main folder. To build without Node:
+This creates `SEO-Desk-0.3.1.exe` in the main folder. To build without Node:
 
 ```sh
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H windowsgui" -o SEO-Desk.exe .

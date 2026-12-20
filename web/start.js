@@ -53,5 +53,5 @@ document.addEventListener('keydown',e=>{
 addEventListener('hashchange',route);addEventListener('beforeunload',e=>{if(waiting)e.preventDefault()});
 // Another window, or Claude later on, can change the same site: pick that up without disturbing typing.
 const poll=setInterval(async()=>{if(document.hidden||waiting||!V.site||!D||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)||$('dialog[open]')||$('.menu'))return;const id=V.site;
-  try{const r=await api(`/docs/${id}/rev`);if(r!==D.rev&&!waiting&&V.site===id){D=await api('/docs/'+id);if(V.tab!=='audit')render();else drawSide()}}catch{}},4000);
+  try{const r=await api(`/docs/${id}/rev`);if(NOW!==VER&&!waiting)return location.reload();if(r!==D.rev&&!waiting&&V.site===id){D=await api('/docs/'+id);if(V.tab!=='audit')render();else drawSide()}}catch{}},4000);
 (async()=>{try{const[s,r]=await Promise.all([api('/settings'),api('/rules')]);SET=s;SET.people||=[];SET.skills||=[];RULES=Object.fromEntries(r.map(x=>[x.id,x]));theme();await route()}catch(e){main.innerHTML=`<div class="msg err">${esc(cap(e.message))}</div>`}})();

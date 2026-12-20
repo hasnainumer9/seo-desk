@@ -15,12 +15,13 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 )
 
-const version = "0.3"
+const version = "0.3.1"
 const basePort = 47321
 
 //go:embed web
@@ -49,7 +50,7 @@ func main() {
 	var ln net.Listener
 	for p := basePort; p < basePort+10; p++ {
 		base := fmt.Sprintf("http://127.0.0.1:%d", p)
-		if alreadyRunning(base) {
+		if v := runningVersion(base); v != "" && !replaceOlder(base, v) {
 			openWindow(base)
 			return
 		}
@@ -78,14 +79,63 @@ func main() {
 	srv.Close()
 }
 
-func alreadyRunning(base string) bool {
+// runningVersion tells which SEO Desk, if any, already answers at this address.
+func runningVersion(base string) string {
 	c := http.Client{Timeout: 400 * time.Millisecond}
 	r, err := c.Get(base + "/api/ping")
 	if err != nil {
-		return false
+		return ""
 	}
 	defer r.Body.Close()
-	return r.Header.Get("X-SEO-Desk") != ""
+	return r.Header.Get("X-SEO-Desk")
+}
+
+// replaceOlder closes an older copy left in the background, so opening a new version
+// never shows the old one. A copy that is in the middle of an audit is left alone.
+func replaceOlder(base, v string) bool {
+	if !older(v, version) {
+		return false
+	}
+	c := http.Client{Timeout: 3 * time.Second}
+	if r, err := c.Get(base + "/api/sites"); err == nil {
+		var sites []struct {
+			Run *Progress `json:"run"`
+		}
+		json.NewDecoder(r.Body).Decode(&sites)
+		r.Body.Close()
+		for _, s := range sites {
+			if s.Run != nil && s.Run.Running {
+				return false
+			}
+		}
+	}
+	q, _ := http.NewRequest("POST", base+"/api/quit", nil)
+	q.Header.Set("X-SEO-Desk", "1")
+	if r, err := c.Do(q); err == nil {
+		r.Body.Close()
+	}
+	for i := 0; i < 50 && runningVersion(base) != ""; i++ {
+		time.Sleep(100 * time.Millisecond)
+	}
+	return true
+}
+
+// older compares versions such as 0.3 and 0.3.1 number by number.
+func older(a, b string) bool {
+	x, y := strings.Split(a, "."), strings.Split(b, ".")
+	for i := range max(len(x), len(y)) {
+		var m, n int
+		if i < len(x) {
+			m, _ = strconv.Atoi(x[i])
+		}
+		if i < len(y) {
+			n, _ = strconv.Atoi(y[i])
+		}
+		if m != n {
+			return m < n
+		}
+	}
+	return false
 }
 
 // openWindow prefers Edge's app mode, which looks like a normal program window.

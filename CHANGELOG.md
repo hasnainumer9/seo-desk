@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (20 December 2026)
+
+- Fixed: opening a new version showed the old one when an older copy was still running in the background
+- The version number is shown under the app name and in the file name
+
 ## 0.3 (20 December 2026)
 
 - New workspace with 26 tabs for research, content and off-page work, plus tabs you create yourself

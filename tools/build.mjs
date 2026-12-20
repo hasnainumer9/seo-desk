@@ -1,4 +1,4 @@
-// Builds SEO-Desk.exe with its icon and version details. Needs Go and Node.
+// Builds SEO-Desk-<version>.exe with its icon and version details. Needs Go and Node.
 // Run from the tools folder: npm install, then node build.mjs
 import * as R from 'resedit';
 import fs from 'node:fs';
@@ -7,8 +7,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..');
-const out = path.join(root, 'SEO-Desk.exe');
 const [major, minor, patch = 0] = fs.readFileSync(path.join(root, 'main.go'), 'utf8').match(/const version = "([\d.]+)"/)[1].split('.').map(Number);
+const name = `SEO-Desk-${[major, minor, patch].join('.')}.exe`, out = path.join(root, name);
 
 execFileSync('go', ['build', '-trimpath', '-ldflags', '-s -w -H windowsgui', '-o', out, '.'],
   { cwd: root, stdio: 'inherit', env: { ...process.env, GOOS: 'windows', GOARCH: 'amd64' } });
@@ -23,4 +23,4 @@ v.setStringValues({ lang: 1033, codepage: 1200 }, { ProductName: 'MetaTag SEO De
 v.outputToResourceEntries(res.entries);
 res.outputResource(exe);
 fs.writeFileSync(out, Buffer.from(exe.generate()));
-console.log(`Built SEO-Desk.exe ${major}.${minor}.${patch}`);
+console.log(`Built ${name}`);

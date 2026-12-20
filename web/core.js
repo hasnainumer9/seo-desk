@@ -21,9 +21,11 @@ const data=(k,dflt)=>D?.data[k]??dflt;
 const tabInfo=t=>TABS[t]||data('custom',[]).find(c=>c.id===t);
 const colsOf=t=>tabInfo(t)?.cols||[];
 
+let VER='',NOW='';
 async function api(p,method='GET',body){
   let r;try{r=await fetch('/api'+p,{method,headers:method==='GET'?{}:{'X-SEO-Desk':'1'},body:body===undefined?undefined:JSON.stringify(body)})}
   catch{throw new Error('SEO Desk is not running. Open the app again.')}
+  NOW=r.headers.get('X-SEO-Desk')||NOW;VER||=NOW;
   const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j?.error||'Something went wrong.');return j;
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),3800)}
@@ -103,7 +105,7 @@ function drawSide(){
   for(const c of data('custom',[]))g['Off-page'].push(item(c.id,c.t,'custom'));
   g['Off-page'].push(`<button class="nv dim" id="newtab">${ic('plus')}<span>New tab</span></button>`);
   if(!D){delete g.Research;delete g.Content;delete g['Off-page']}
-  el.innerHTML=`<div class="brand"><img src="icon.svg" alt="" width="34" height="34"><span>SEO Desk<small>MetaTag Studio</small></span></div>
+  el.innerHTML=`<div class="brand"><img src="icon.svg" alt="" width="34" height="34"><span>SEO Desk<small>MetaTag Studio · ${esc(VER)}</small></span></div>
   <div class="picks"><div><select id="pws" aria-label="Workspace">${WS.map(w=>`<option value="${w.id}" ${w.id===V.ws?'selected':''}>${esc(w.name)}</option>`).join('')}</select><button class="ib" id="nws" aria-label="New workspace" title="New workspace">${ic('plus')}</button></div>
   <div><select id="pst" class="dom" aria-label="Site" ${D?'':'disabled'}>${wsSites().map(s=>`<option value="${s.id}" ${s.id===V.site?'selected':''}>${esc(s.name)}</option>`).join('')||'<option>No sites yet</option>'}</select><button class="ib" id="nst" aria-label="Add a site" title="Add a site">${ic('plus')}</button></div></div>
   <nav id="nav" aria-label="Tabs">${Object.entries(g).map(([k,v])=>`<button class="grp" data-grp="${k}" aria-expanded="${!shut.includes(k)}">${k}${ic('chev')}</button>${shut.includes(k)?'':v.join('')}`).join('')}</nav>

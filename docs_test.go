@@ -114,3 +114,14 @@ func TestSpeedAndWeekly(t *testing.T) {
 		t.Error("weekly audit did not run: ", len(x.Audits))
 	}
 }
+
+func TestOlder(t *testing.T) {
+	for _, c := range []struct {
+		a, b string
+		want bool
+	}{{"0.2", "0.3", true}, {"0.3", "0.3.1", true}, {"0.9", "0.10", true}, {"0.3.1", "0.3.1", false}, {"0.3.1", "0.3", false}} {
+		if older(c.a, c.b) != c.want {
+			t.Errorf("older(%s, %s) is not %v", c.a, c.b, c.want)
+		}
+	}
+}
