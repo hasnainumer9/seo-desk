@@ -85,11 +85,11 @@ async function route(){
     if(!WS.some(w=>w.id===V.ws))V.ws=WS[0].id;
     let sid=s0?.id||(SITES.find(s=>s.id===V.site&&s.workspace===V.ws)||wsSites()[0])?.id||'';
     if(tab!==V.tab||sid!==V.site)Object.assign(V,{q:'',sort:null,sub:'',limit:0,level:'',open:new Set()});
-    if(sid!==V.site||!D){D=sid?await api('/docs/'+sid):null;undo.splice(0,undo.length,...undo.filter(x=>x.ws));redo.length=0;AU.cache={}}
-    V.site=sid;if(!W||W.ws!==V.ws){W=await api('/docs/'+V.ws);W.ws=V.ws}
+    if(sid!==V.site||!D){D=sid?await api('/docs/'+sid):null;undo.splice(0,undo.length,...undo.filter(x=>x.ws));redo.length=0;AU.cache={};FX.list=[];FX.site='';FX.last=null}
+    const moved=V.site!==sid;V.site=sid;if(!W||W.ws!==V.ws){W=await api('/docs/'+V.ws);W.ws=V.ws}
     if(!isWS(tab)&&!(D&&tabInfo(tab)&&!TABS[tab]?.hide))tab='sites';
     V.tab=tab;V.audit=a;clearTimeout(AU.timer);
-    render();main.scrollTop=0;
+    render();main.scrollTop=0;if(moved&&sid)Promise.all([loadFixes(),loadCN()]).then(drawSide).catch(()=>{});
   }catch(e){main.innerHTML=`<div class="msg err">${esc(cap(e.message))}</div>`}
 }
 function render(){drawSide();drawBar();const k=$('.keep',main)?.scrollTop,kx=$('.keep',main)?.scrollLeft;
@@ -99,9 +99,9 @@ const VIEW={};
 
 function drawSide(){
   const el=$('#side'),y=$('#nav')?.scrollTop||0,shut=JSON.parse(localStorage.shut||'[]');
-  const n={sites:wsSites().length,budget:(W?.tabs.budgetrows||[]).length||'',links:linkRows().length,groups:D?groupList().length:0,write:(D?.tabs.articles||[]).length,gsc:(D?.tabs.gscq||[]).length,bing:(D?.tabs.bingq||[]).length};
+  const n={sites:wsSites().length,budget:(W?.tabs.budgetrows||[]).length||'',links:linkRows().length,groups:D?groupList().length:0,write:(D?.tabs.articles||[]).length,gsc:(D?.tabs.gscq||[]).length,bing:(D?.tabs.bingq||[]).length,planner:count(D?.tabs.notes||[],x=>x.lane!=='done'),fixes:waitingFixes().length,start:'',connect:'',ga:''};
   const item=(k,t,icon)=>`<button class="nv" data-go="${k}" ${V.tab===k?'aria-current="page"':''}>${ic(icon)}<span>${esc(t)}</span><b>${k==='audit'?(site()?.run?.running?'…':site()?.audits?.[0]?.score??''):(n[k]??(D?.tabs[k]||[]).length)||''}</b></button>`;
-  const g={};for(const[k,t]of Object.entries(TABS))if(!t.hide)(g[t.g]||=[]).push(item(k,t.t,k));
+  const g={};for(const[k,t]of Object.entries(TABS))if(!t.hide)(g[t.g]||=[]).push(D||t.ws?item(k,t.t,k):'');
   for(const c of data('custom',[]))g['Off-page'].push(item(c.id,c.t,'custom'));
   g['Off-page'].push(`<button class="nv dim" id="newtab">${ic('plus')}<span>New tab</span></button>`);
   if(!D){delete g.Research;delete g.Content;delete g['Off-page']}
@@ -113,7 +113,7 @@ function drawSide(){
   $('#nav').scrollTop=y;
   $$('[data-go]',el).forEach(b=>b.onclick=()=>go(b.dataset.go));
   $$('[data-grp]',el).forEach(b=>b.onclick=()=>{const k=b.dataset.grp;localStorage.shut=JSON.stringify(shut.includes(k)?shut.filter(x=>x!==k):[...shut,k]);drawSide()});
-  $('#pws').onchange=e=>{V.ws=e.target.value;location.hash='#/sites/'+V.ws};$('#pst').onchange=e=>go(isWS(V.tab)||!TABS[V.tab]?'strategy':V.tab,e.target.value);
+  $('#pws').onchange=e=>{V.ws=e.target.value;location.hash='#/sites/'+V.ws};$('#pst').onchange=e=>go(isWS(V.tab)||!TABS[V.tab]?'start':V.tab,e.target.value);
   $('#nst').onclick=newSite;$('#nws').onclick=()=>nameWorkspace();$('#me').onclick=e=>accountMenu(e.currentTarget);if($('#newtab'))$('#newtab').onclick=()=>customTab();
 }
 function drawBar(){

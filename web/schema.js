@@ -8,12 +8,12 @@ const LINK = [['platform','Platform link','url',220],['link','My link','url',220
 const count = (rows,f) => rows.filter(f).length;
 const stageStats = (rows,noun) => [[rows.length,noun],[count(rows,r=>r.stage==='published'||r.stage==='update'),'Published','ok'],[count(rows,r=>['brief','writing','review'].includes(r.stage)),'In progress','warn'],[count(rows,r=>!r.stage||r.stage==='planned'),'Not started']];
 const TABS = {
-  sites:{t:'Sites',g:'Overview',ws:1}, budget:{t:'Budget',g:'Overview',ws:1},
+  start:{t:'Start here',g:'Overview'}, planner:{t:'Planner',g:'Overview'}, sites:{t:'Sites',g:'Overview',ws:1}, budget:{t:'Budget',g:'Overview',ws:1}, connect:{t:'Connections',g:'Overview'},
   strategy:{t:'Strategy',g:'Research'},
   ailog:{t:'Work log',g:'Research',keep:1,empty:['No sessions logged yet','Write down what you or Claude did, why, and what result to look for later. Entries are kept for good.'],
     cols:[['date','Date','date',120],['who','Who','person',120],['goal','Goal','text',220],['done','What was done','long',320],['summary','Summary','long',240],['impact','Result to look for','long',220],['check','Check on','date',120],['seen','Result seen','long',200]],
     stats:r=>[[r.length,'Sessions'],[count(r,x=>/claude/i.test(x.who||'')),'By Claude'],[count(r,x=>x.date&&Date.now()-new Date(x.date)<7*864e5),'Last 7 days'],[count(r,x=>x.check&&!x.seen&&x.check<=today()),'Results to check','warn']]},
-  gsc:{t:'Search Console',g:'Research'}, bing:{t:'Bing',g:'Research'},
+  gsc:{t:'Search Console',g:'Research'}, bing:{t:'Bing',g:'Research'}, ga:{t:'Analytics',g:'Research'},
   serps:{t:'SERPs',g:'Research',one:'search',empty:['No searches read yet','Add the Google searches this site wants to win, with who ranks now. The plan starts here.'],
     cols:[['keyword','Keyword','text',210],['page','Our page','text',170],['country','Country','text',80],['volume','Volume','num',85],['kd','KD','num',60],['position','Our position','num',100],['top10','Top 10','long',300],['small','Small sites','long',200],['weak','Weak spots','long',220],['paa','People also ask','long',240],['related','Related searches','long',220],['features','Features','text',150],['checked','Checked','date',115],['notes','Notes','long',200]],
     stats:r=>[[r.length,'Searches'],[count(r,x=>x.position>0&&x.position<=10),'On page one','ok'],[count(r,x=>x.position>10&&x.position<=20),'On page two','warn'],[count(r,x=>!x.page),'No page yet']]},
@@ -34,7 +34,7 @@ const TABS = {
   tasks:{t:'Tasks',g:'Content',one:'task',empty:['No tasks yet','Add a page or a fix, or make tasks from the map or the audit.'],
     cols:[['page','Task','text',240],['slug','Address','text',190],['type','Type','pick',110,TYPES],['who','Assigned to','person',130],['stage','Stage','pick',110,STAGES],['due','Due','date',115],['words','Words','num',75],['url','Live page','url',200],['brief','What to do','long',260],['notes','Notes','long',200]],
     stats:r=>stageStats(r,'Tasks')},
-  write:{t:'Write',g:'Content'},
+  write:{t:'Write',g:'Content'}, fixes:{t:'Fixes',g:'Content'},
   plan:{t:'Plan',g:'Off-page',one:'task',empty:['No off-page tasks yet',''],
     cols:[['week','Week','num',70],['area','Area','text',150],['task','Task','long',320],['target','Target','text',200],['who','Assigned to','person',130],['done','Done on','date',115]],
     stats:r=>[[r.length,'Tasks'],[count(r,x=>x.done),'Done','ok'],[count(r,x=>!x.done),'To do','warn']]},
@@ -52,9 +52,9 @@ const TABS = {
 };
 const GSCQ=[['query','Query','text',300],['clicks','Clicks','num',80],['impressions','Impressions','num',110],['ctr','CTR %','num',75],['position','Position','num',85]];
 const GSCP=[['page','Page','url',420],...GSCQ.slice(1)];
-Object.assign(TABS,{gscq:{t:'Queries',cols:GSCQ,hide:1},gscp:{t:'Pages',cols:GSCP,hide:1},bingq:{t:'Queries',cols:GSCQ,hide:1},bingp:{t:'Pages',cols:GSCP,hide:1},
+Object.assign(TABS,{gscq:{t:'Queries',cols:[...GSCQ,['page','Page','url',320]],hide:1},gscp:{t:'Pages',cols:GSCP,hide:1},bingq:{t:'Queries',cols:GSCQ,hide:1},bingp:{t:'Pages',cols:GSCP,hide:1},
   budgetrows:{t:'Budget',ws:1,hide:1,one:'cost',empty:['No costs yet','Add domains, hosting, tools and writers to see what each site costs.'],cols:[['site','Site','text',170],['category','Category','pick',130,['domain','hosting','tools','content','links','ads','other']],['item','Item','text',200],['cost','Cost','num',85],['billing','Billing','pick',110,['monthly','yearly','once']],['next','Next payment','date',130],['paid','Paid so far','num',95],['note','Note','text',200]]},
-  roadmap:{hide:1},articles:{hide:1}});
+  roadmap:{hide:1},notes:{hide:1},articles:{hide:1}});
 // Names other tools use for the same column.
 const ALIAS={keyword:['keywords','search term','search query','query','top queries','primary keyword','main keyword','primary kw'],query:['top queries','queries','keyword','search query'],page:['top pages','pages','url','landing page','our page','address'],volume:['avg. monthly searches','search volume','monthly searches','vol','avg monthly searches'],kd:['keyword difficulty','difficulty','kd %','seo difficulty'],cpc:['cpc (usd)','cpc (desktop)','top of page bid (high range)'],position:['current position','avg. position','average position','avg position','our position','rank'],url:['current url','live url','our url','ranking url'],traffic:['organic traffic','current organic traffic'],impressions:['impr.'],ctr:['url ctr','ctr'],slug:['page','path','url'],who:['owner','assignee','assigned'],site:['website','domain','competitor'],secondary:['secondary keywords','secondary kws'],cover:['must-cover','must cover'],task:['to do'],page_:['title']};
 const PHASES=['Research','Site structure','Main pages','Supporting pages','Local and links','Review and improve'];

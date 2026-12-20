@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4 (20 December 2026)
+
+- Start here: finds the best search to work on and guides you from setup to result
+- One-click fixes for titles, descriptions, image text, broken pages, links and article text, with old and new side by side, and undo
+- Connections: WordPress, Search Console, Analytics, Bing, PageSpeed, Claude, OpenAI, Gemini and OpenRouter
+- Claude app extension: Claude reads and fills the tabs, and suggests fixes for you to approve
+- Planner with sticky notes. The roadmap and off-page weeks are sticky notes too
+- Write loads the live article, checks originality and sends drafts to WordPress
+- Search Console shows daily charts, the page behind each search, and whether pages are in Google
+- New Analytics tab
+- Keys are locked by Windows. The PageSpeed key from older versions is moved there
+
 ## 0.3.1 (20 December 2026)
 
 - Fixed: opening a new version showed the old one when an older copy was still running in the background

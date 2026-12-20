@@ -18,10 +18,11 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
-const version = "0.3.1"
+const version = "0.4"
 const basePort = 47321
 
 //go:embed web
@@ -37,9 +38,25 @@ type App struct {
 	runs  map[string]*run
 	quit  chan struct{}
 	once  sync.Once
+
+	keys      *Secrets
+	google    googleState
+	wpWait    sync.Mutex
+	wpPending wpPending
+	fixMu     sync.Mutex
+	base      string
+
+	claudeSeen atomic.Int64 // when Claude last used the direct connection
 }
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "--mcp" {
+		serveClaude(os.Stdin, os.Stdout)
+		return
+	}
+	if t := os.Getenv("SEODESK_TEST_API"); t != "" && os.Getenv("SEODESK_ALLOW_PRIVATE") == "1" {
+		testAPIs(t)
+	}
 	dir, err := dataDir()
 	if err != nil {
 		log.Fatal(err)
@@ -65,10 +82,12 @@ func main() {
 	if err != nil {
 		log.Fatal("could not read saved sites: ", err)
 	}
-	app := &App{store: st, runs: map[string]*run{}, quit: make(chan struct{})}
+	app := &App{store: st, runs: map[string]*run{}, quit: make(chan struct{}), keys: openSecrets(dir), base: "http://" + ln.Addr().String()}
+	app.moveSpeedKey()
 	srv := &http.Server{Handler: app.guard(ln.Addr().String(), app.routes()), ReadHeaderTimeout: 10 * time.Second}
 	go srv.Serve(ln)
 	go app.weekly()
+	go app.daily()
 	url := "http://" + ln.Addr().String()
 	log.Print("running at ", url)
 	if os.Getenv("SEODESK_NO_OPEN") == "" {
@@ -235,7 +254,13 @@ func (a *App) routes() http.Handler {
 	})
 	m.HandleFunc("DELETE /api/sites/{id}", func(w http.ResponseWriter, r *http.Request) {
 		a.stop(r.PathValue("id"))
-		reply(w, true, a.store.remove(r.PathValue("id")))
+		id := r.PathValue("id")
+		err := a.store.remove(id)
+		if err == nil {
+			os.Remove(a.fixFile(id))
+			err = a.keys.edit(func() { delete(a.keys.V.Sites, id) })
+		}
+		reply(w, true, err)
 	})
 	m.HandleFunc("POST /api/sites/{id}/run", func(w http.ResponseWriter, r *http.Request) {
 		var o Options
@@ -259,6 +284,7 @@ func (a *App) routes() http.Handler {
 	})
 	m.HandleFunc("GET /api/sites/{id}/audits/{audit}/{file}", a.export)
 	a.docRoutes(m)
+	a.connectRoutes(m)
 	m.HandleFunc("POST /api/quit", func(w http.ResponseWriter, r *http.Request) {
 		reply(w, true, nil)
 		a.once.Do(func() { close(a.quit) })
@@ -309,7 +335,7 @@ func (a *App) begin(id string, o Options) error {
 			}
 		}()
 		began := time.Now()
-		c := &Crawler{opt: o, speedKey: a.store.settings().SpeedKey, update: func(ph string, done, found int, cur string) {
+		c := &Crawler{opt: o, speedKey: a.speedKey(), update: func(ph string, done, found int, cur string) {
 			set(func(p *Progress) { p.Phase, p.Done, p.Found, p.Current = ph, done, found, cur })
 		}}
 		err := c.Run(ctx, s.URL)

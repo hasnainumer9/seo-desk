@@ -82,7 +82,11 @@ func TestSpeedAndWeekly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a := &App{store: s, runs: map[string]*run{}}
+	a := &App{store: s, runs: map[string]*run{}, keys: openSecrets(dir)}
+	a.moveSpeedKey()
+	if a.speedKey() != "K" || s.settings().SpeedKey != "" {
+		t.Error("the speed key was not moved to the locked file")
+	}
 	if err := a.begin(x.ID, Options{Limit: 10, Speed: true}); err != nil {
 		t.Fatal(err)
 	}
