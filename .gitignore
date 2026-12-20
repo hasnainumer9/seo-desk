@@ -1,0 +1,5 @@
+*.exe
+node_modules/
+/seodesk
+/seo-desk
+.DS_Store

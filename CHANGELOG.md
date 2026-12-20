@@ -1,0 +1,23 @@
+# Changelog
+
+## 0.3 (20 December 2026)
+
+- New workspace with 26 tabs for research, content and off-page work, plus tabs you create yourself
+- Workspaces, budget, strategy and roadmap, topical map, keyword groups, briefs, task board and writing screen
+- CSV import that matches columns from Ahrefs, Semrush and Google exports
+- Undo and redo, search, sorting, column choice, and light and dark themes
+- Audit issues become tasks in one click
+- Client report, Google PageSpeed tests and weekly audits
+- Claude prompts filled with the site's own data
+- Example site and a short tour
+- Audits saved by 0.2 are kept
+
+## 0.2 (20 December 2026)
+
+- Fewer false alarms, after testing on a real blog: links from a page to itself, numbered archive pages and web stories
+- Long alt text is counted once per image
+- Images over 500 KB are listed separately from smaller ones
+
+## 0.1 (20 December 2026)
+
+- First version: crawler, audit checks, health score, history and CSV export
